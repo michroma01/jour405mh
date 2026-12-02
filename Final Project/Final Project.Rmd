@@ -122,5 +122,9 @@ ggplot(
   theme_minimal()
 
 ```
+```{r}
+CFB_Combined_2015to2024 <- CFB_Combined_2015to2024 |>
+  rename(win_pct = `W-L%▼`)
+```
 
 
