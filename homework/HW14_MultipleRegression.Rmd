@@ -1,6 +1,6 @@
 ---
 title: "Multiple Regression Analysis: Maryland Voter Turnout"
-name: "YOUR NAME HERE"
+name: "Michael Hromalik"
 ---
 
 # Introduction
@@ -26,7 +26,7 @@ head(md_turnout)
 
 Before building our model, let's explore the data to understand the variables and their relationships. Examine the correlation matrix to see how the independent variables relate to each other and to the dependent variable (voter turnout). Which variables seem to be correlated? Are there any that are not correlated at all? Also look at the multiple scatterplots. Which variables seem to have a linear relationship with the dependent variable? Which do not?
 
-ANSWER HERE
+Pct_white and median age seem to have a fairly strong relationship with turnout. The percent that's unemployed does NOT have a strong relationship.
 
 ```{r}
 # Summary statistics
@@ -60,6 +60,12 @@ md_turnout |>
 
 Next, we construct an initial linear model to analyze how different factors influence voter turnout across Maryland counties. This model helps us quantify the relationships and assess which factors are significant predictors of turnout.
 
+```{r}
+model <- lm(turnout ~ pct_white + pct_unemployed + population + income + median_age + pct_bachelors_higher, data = md_turnout)
+summary(model)
+```
+
+
 ### Residuals
 
 The residuals of a model are the differences between observed values and the values predicted by the model. For this model:
@@ -71,23 +77,23 @@ The residuals of a model are the differences between observed values and the val
 
 The coefficients tell us the estimated effect of each independent variable on the dependent variable:
 
--   **Population**: Is the coefficient positive or negative? Is it statistically significant?
--   **Income**: Does higher income correlate with higher turnout?
--   **Education (pct_bachelors_higher)**: How does education level impact voter participation?
--   **Unemployment**: Is there a relationship between unemployment and voter turnout?
--   **Median Age**: Do counties with older populations have different turnout rates?
--   **Race (pct_white)**: Is there a relationship between racial composition and turnout?
+-   **Population**: Is the coefficient positive or negative? Is it statistically significant? It is negative but not significant at all.
+-   **Income**: Does higher income correlate with higher turnout? It can.
+-   **Education (pct_bachelors_higher)**: How does education level impact voter participation? It has some impact but not an overwhelming amount.
+-   **Unemployment**: Is there a relationship between unemployment and voter turnout? There is a negative relationship.
+-   **Median Age**: Do counties with older populations have different turnout rates? Yes. 
+-   **Race (pct_white)**: Is there a relationship between racial composition and turnout? There is in that higher white% tend to lead to more turnout.
 
 ### Model Fit
 
--   **Residual Standard Error**: How much does the model typically deviate from actual turnout?
--   **Multiple R-squared**: What percentage of the variability in turnout is explained by the model?
--   **Adjusted R-squared**: How well does the model fit after accounting for the number of variables?
+-   **Residual Standard Error**: How much does the model typically deviate from actual turnout? It typically from the actual voting turnout by  0.02174 
+-   **Multiple R-squared**: What percentage of the variability in turnout is explained by the model? The multiple r-squared of 0.8539 suggests that 85.39% of the variability in turnout is explained by the model. 
+-   **Adjusted R-squared**: How well does the model fit after accounting for the number of variables? The adjusted r-squared of  0.8023 suggests that 80.23% of the variance is explained after accounting for the number of variables. 
 -   **F-statistic**: Is the model as a whole statistically significant?
 
 Examine the output of the model, checking the coefficients, residuals, and overall model fit. How well does this multiple variable model predict turnout? Do any of the variables seem to be insignificant? Is this a useful model, based on what you've seen? Why?
 
-ANSWER HERE
+Overall it has very good relationship when trying to predict voter turnout (see: 85.39% for multiple r-squared). It seems that income, pct of people that are white, and median age are the most significant, and unemployment is the least significant, so if we could simplify it, we can leave out unemployment.OverallI do think this is a useful model.
 
 ```{r}
 # Build initial model with all predictors
@@ -101,19 +107,19 @@ summary(initial_model)
 
 Create three alternative models by adding or removing variables to see if we can improve the model's performance. Turnout will always be the dependent variable, but you should alter the independent variables by removing or adding some. Then compare the models using adjusted R-squared values. Are any of the models significantly better than the others?
 
-ANSWER HERE
+For this, I removed the variables that had the greatest significance to the original model and see how the absence of those would affect the outcome. For model2, I got rid of just the 'pct_white'; for model3, I got rid of pct_white AND income; for model4, I got rid of pct_white, income, and median_age. When I took out the income for model3, I noticed a noticeable change in terms of the relationship with the original model. This led me to play with model2. I examined and saw that of all the variables, income had the biggest impact. When removing income, the original Adjusted R-squared went from 0.8022713 to 0.6984481 (a change in 0.103823)! In other findings, the absences of population, pct_unemployment, and pct_bachelors_higher all at once had LITTLE impact (0.8022713 to 0.8023584). 
 
 ```{r}
 # Model 2
-model2 <- lm(turnout ~ REPLACE ME, data = md_turnout)
+model2 <- lm(turnout ~ pct_white + pct_unemployed + population + income + median_age + pct_bachelors_higher, data = md_turnout)
 summary(model2)
 
 # Model 3
-model3 <- lm(turnout ~ REPLACE ME, data = md_turnout)
+model3 <- lm(turnout ~  pct_unemployed + population + median_age + pct_bachelors_higher, data = md_turnout)
 summary(model3)
 
 # Model 4
-model4 <- lm(turnout ~ REPLACE ME, data = md_turnout)
+model4 <- lm(turnout ~  pct_unemployed + population + pct_bachelors_higher, data = md_turnout)
 summary(model4)
 
 # Compare models
@@ -141,4 +147,4 @@ ggplot(model_comparison, aes(x = reorder(Model, Adjusted_R_squared), y = Adjuste
 
 Without using the words "multiple regression model", describe how you could use this analysis to cover an election or voter participation story.
 
-ANSWER HERE
+I would use this by focusing on income, pct_white, and median_age, especially income, as it had the biggest impact. Using these three variables will give us a good stepping stone in terms of predicting voter turnout.
