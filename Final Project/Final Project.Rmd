@@ -102,6 +102,7 @@ CFB_Combined_2015to2024 |>
   filter(is.na(Years_Reported) | Years_Reported != 10)
   
 ```
+^ Among looking at initial data, I noticed that there were a few teams that did not have complete ten-year data. In 2020, three teams' expenses were not provided: Old Dominion, Connecticut, and Penn State. ODU and Connecticut each canceled their seasons due to the COVID-19 pandemic. Penn State, on the other hand, played an abbreviated nine-game conference schedule. It's unsure why their expenses were not provided, and it's a little more confusing as to why data for 2021 wasn't listed either. The other three teams that did not provide data were the service academies. In fact, neither Army, Navy, or Air Force disclose any info in any of the ten years. This is due to them not participating in Title IV federal student aid programs (USA Today).
 
 ```{r}
 
@@ -110,6 +111,11 @@ ggplot(
   CFB_Combined_2015to2024,
   aes(x = Total_Expenses, y = `W-L%▼`)
 ) +
+   ggrepel::geom_text_repel(
+    aes(label = Team),
+    size = 3,
+    max.overlaps = Inf
+  ) +
   geom_point() +
   geom_smooth(method = "lm", se = FALSE) +
   scale_x_continuous(
@@ -125,20 +131,32 @@ ggplot(
   theme_minimal()
 
 ```
+If you're a college football fan, it should be no surprise that Alabama and Ohio State are the two biggest spenders as well as the top two winningest teams during this span. Clemson is third in terms of W-L%, but is second in total wins (119) behind Alabama. Michigan, Georgia, Notre Dame, and Oklahoma are the only other teams that were in the top ten in both total expenses and win percentage. 
+
+Now, based on expenses, let's look for some underachievers/overachievers. 
+
+Underachievers: Florida State and Miami
+Both the Seminoles and Hurricanes are in the top FIVE in total expenses. Despite this, they have combined to post just a W-L% of just .592 from 2015 to 2024. 
+
+While Florida State had four ten-win seasons during this span, including going 13-1 in 2023, the Seminoles' numbers is largely hampered by a stretch from 2017 to 2021 that saw them go just 26-59 (.441). A 2-10 year in 2024 did not help either. Bobby Bowden built a powerhouse at Tallahassee. He led Florida State to the second most wins while he was the head coach from 1976-2009, posted 18 ten-win seasons (including 14 straight: 1987-2000), 16 AP Top five finishes (including 14 straight: 1987-2000), 12 ACC titles, and two national titles.
+
+The Hurricanes have gotten things together under Mario Cristobal, but from 2015 to 2024, they had just two 10-win seasons. 
+
+Overachievers. In no way am I saying this is bad. 
+
 ```{r}
 CFB_Combined_2015to2024 <- CFB_Combined_2015to2024 |>
   rename(win_pct = `W-L%▼`)
 ```
 
 ```{r}
-CFB_Total_Expenses <- CFP_Expenses_2015to2024 |>
+CFB_Avg_Expenses <- CFP_Expenses_2015to2024 |>
   filter(`Survey Year` %in% 2015:2024) |>
   group_by(Team) |>
-  summarize(
-    Avg_Expenses = mean(Expenses, na.rm = TRUE),
-    Years_Reported = sum(!is.na(Expenses)),
-    .groups = "drop"
-  )
+  summarize(Avg_Expenses = mean(Expenses, na.rm = TRUE), .groups = "drop")
+
+CFB_Combined_2015to2024 <- CFB_Combined_2015to2024 |>
+  left_join(CFB_Avg_Expenses, by = "Team", relationship = "one-to-one")
 
 cor.test(CFB_Combined_2015to2024$Avg_Expenses, CFB_Combined_2015to2024$win_pct)
 ```
