@@ -2,9 +2,12 @@
 title: "final_project.Rmd"
 output: html_document
 ---
+
+Hypothesis: Teams that spent more money from 2015 to 2024 had a higher winning percentage. 
+
 Trail and Errors: 
 
-My goal was to get all the expenses from each team from each available year together. This was going to be my x-axis (the y-axis was going to be the win% of said teams). However, I struggled to get the totals I wanted. It listed every year in terms of expenses for each team instead of giving me the TOTAL (10 year total) from said teams. That made the graphs messy. With the help of Prof. Willis, he was able to provide me the proper steps to give me what I wanted, and it is reflected in the code below. The dataframe CFB_Total_Expenses reflects what I was seeking and the dataframe CFB_Combined_2015to2024 includes the total expenses along with the winning percentage. The ggplot graph at the end shows the relationship between money and winning.
+My goal was to get all the expenses from each team from each available year together. This was going to be my x-axis (the y-axis was going to be the win% of said teams). However, I struggled to get the totals I wanted. It listed every year in terms of expenses for each team instead of giving me the TOTAL (10 year total) from said teams. That made the graphs messy. With the help of Prof. Willis, he was able to provide me the proper steps to give me what I wanted, and it is reflected in the code below. The dataframe CFB_Total_Expenses reflects what I was seeking and the dataframe CFB_Combined_2015to2024 includes the total expenses along with the winning percentage. The ggplot graph at the end shows the relationship between money and winning. 
 
 ```{r}
 library(tidyverse)
@@ -127,4 +130,16 @@ CFB_Combined_2015to2024 <- CFB_Combined_2015to2024 |>
   rename(win_pct = `W-L%▼`)
 ```
 
+```{r}
+CFB_Total_Expenses <- CFP_Expenses_2015to2024 |>
+  filter(`Survey Year` %in% 2015:2024) |>
+  group_by(Team) |>
+  summarize(
+    Avg_Expenses = mean(Expenses, na.rm = TRUE),
+    Years_Reported = sum(!is.na(Expenses)),
+    .groups = "drop"
+  )
+
+cor.test(CFB_Combined_2015to2024$Avg_Expenses, CFB_Combined_2015to2024$win_pct)
+```
 
