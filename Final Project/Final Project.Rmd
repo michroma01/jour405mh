@@ -160,4 +160,18 @@ CFB_Combined_2015to2024 <- CFB_Combined_2015to2024 |>
 
 cor.test(CFB_Combined_2015to2024$Avg_Expenses, CFB_Combined_2015to2024$win_pct)
 ```
+```{r}
+model <- lm(win_pct ~ Total_Expenses + PtDif, data = CFB_Combined_2015to2024)
+summary(model)
+```
+
+```{r}
+CFB_Combined_2015to2024 <- CFB_Combined_2015to2024 |>
+  rename(total_wins = `W...6`)
+```
+
+```{r}
+model <- lm(total_wins ~ Total_Expenses + PtDif, data = CFB_Combined_2015to2024)
+summary(model)
+```
 
