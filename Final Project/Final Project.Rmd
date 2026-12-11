@@ -3,7 +3,9 @@ title: "final_project.Rmd"
 output: html_document
 ---
 
-Hypothesis: Teams that spent more money from 2015 to 2024 had a higher winning percentage. 
+Hypothesis: College football programs that spend more money have a higher winning percentage. 
+
+For this exercise, I will use total expenses and win percentages from 2015 to 2024 to test my claim. Ten seasons is a good time frame to make assessments. Expenses came from EADA and win percentages came from Sports-Reference. 
 
 Trail and Errors: 
 
@@ -13,9 +15,9 @@ My goal was to get all the expenses from each team from each available year toge
 library(tidyverse)
 ```
 
-The data files are stored alongside this notebook in the repository's
-`Final Project` folder. These paths are relative to that folder.
 ```{r}
+
+# This shows the total win percentage from 2015 to 2024 for 127 Division I-A football (aka: FBS) teams
 CFB_WPCT_2015to2024 <- read_csv(
   "WPCTData.txt",
   show_col_types = FALSE
@@ -23,6 +25,7 @@ CFB_WPCT_2015to2024 <- read_csv(
   mutate(Team = str_squish(Team))
 ```
 ```{r}
+#This shows the expenses from each team by year (2015, 2016, 2017, and so on...)
 CFP_Expenses_2015to2024 <- read_csv(
   "https://raw.githubusercontent.com/michroma01/jour405mh/refs/heads/main/Final%20Project/CFB_Expenses_2015to2024.csv",
   show_col_types = FALSE
@@ -30,6 +33,7 @@ CFP_Expenses_2015to2024 <- read_csv(
   select(`Survey Year`, Team, Expenses) |>
   mutate(
     Team = str_squish(Team),
+    #Some teams had to be renamed in order to show their full name
     Team = recode(
       Team,
       "NC State" = "North Carolina State",
@@ -59,8 +63,7 @@ CFB_Combined_2015to2024 <- CFB_WPCT_2015to2024 |>
 glimpse(CFB_Combined_2015to2024)
 ```
 
-Check which teams do not have expense records:
-
+#Teams that do not have expense records
 ```{r}
 unmatched_teams <- CFB_WPCT_2015to2024 |>
   anti_join(CFP_Expenses_2015to2024, by = "Team") |>
@@ -68,8 +71,7 @@ unmatched_teams <- CFB_WPCT_2015to2024 |>
 
 unmatched_teams
 ```
-Test runs I can do relate mostly to the relationship between money and winning. But looking at the early data, two teams stand out above the others in Boise State and Appalachian State. These two teams rank in the top in terms of total wins from 2015 to 2024, yet will likely rank lower in terms of total expenses. If I could make a chart or some graphic that highlights these two, I would look into that. 
-
+The three service academies are the only programs that have no available information from all years. This is due to them not participating in Title IV federal student aid programs (USA Today).
 ```{r}
 # Total each team's expenses across 2015–2024.
 CFB_Total_Expenses <- CFP_Expenses_2015to2024 |>
@@ -88,6 +90,7 @@ CFB_Total_Expenses <- CFP_Expenses_2015to2024 |>
 ```
 
 ```{r}
+# Combine the total expenses and the winning-percentages so that the win% can evenly match with the total expenses
 CFB_Combined_2015to2024 <- CFB_WPCT_2015to2024 |>
   left_join(
     CFB_Total_Expenses,
@@ -102,11 +105,23 @@ CFB_Combined_2015to2024 |>
   filter(is.na(Years_Reported) | Years_Reported != 10)
   
 ```
-^ Among looking at initial data, I noticed that there were a few teams that did not have complete ten-year data. In 2020, three teams' expenses were not provided: Old Dominion, Connecticut, and Penn State. ODU and Connecticut each canceled their seasons due to the COVID-19 pandemic. Penn State, on the other hand, played an abbreviated nine-game conference schedule. It's unsure why their expenses were not provided, and it's a little more confusing as to why data for 2021 wasn't listed either. The other three teams that did not provide data were the service academies. In fact, neither Army, Navy, or Air Force disclose any info in any of the ten years. This is due to them not participating in Title IV federal student aid programs (USA Today).
+^ Among looking at initial data, I noticed that there were a few teams that did not have complete ten-year data. In 2020, three teams' expenses were not provided: Old Dominion, Connecticut, and Penn State. ODU and Connecticut each canceled their seasons due to the COVID-19 pandemic. Penn State, on the other hand, played an abbreviated nine-game conference schedule. It's unsure why their expenses were not provided, and it's a little more confusing as to why data for 2021 wasn't listed either. And as stated before, the service academies do not disclose expenses.
 
 ```{r}
+# Combines ALL expenses from ALL teams into one singular unit 
+All_Expenses <- CFB_Total_Expenses |>
+  summarise(total_all_expenses = sum(Total_Expenses, na.rm = TRUE))
 
-# if the W/L column is called W-L%, otherwise fix that
+# Taking the All_Expenses and making one singular average for all teams (excluding Army, Navy, and Air Force since they have no data)
+All_Avg_Exp <- All_Expenses |> 
+  summarise(avg_expenses = mean(total_all_expenses / 124, na.rm = TRUE))
+
+```
+
+The reason I wanted to have an overall mean for expenses (which is 252,307,817) is so that I could see which teams spent above or below the average. 
+```{r}
+
+# this will show a visual of how spending money relates to winning (will also show the names)
 ggplot(
   CFB_Combined_2015to2024,
   aes(x = Total_Expenses, y = `W-L%▼`)
@@ -131,7 +146,9 @@ ggplot(
   theme_minimal()
 
 ```
-If you're a college football fan, it should be no surprise that Alabama and Ohio State are the two biggest spenders as well as the top two winningest teams during this span. Clemson is third in terms of W-L%, but is second in total wins (119) behind Alabama. Michigan, Georgia, Notre Dame, and Oklahoma are the only other teams that were in the top ten in both total expenses and win percentage. 
+Based on the chart, it appears that there is a fairly  strong relationship between money spent and winning. 
+
+Alabama and Ohio State are the two biggest spenders as well as the top two teams in terms of winning percentage during this span. Clemson is third in terms of W-L%, but is second in total wins (119) behind Alabama. Michigan, Georgia, Notre Dame, and Oklahoma are the only other teams that were in the top ten in both total expenses and win percentage. 
 
 Now, based on expenses, let's look for some underachievers/overachievers. 
 
@@ -142,30 +159,39 @@ While Florida State had four ten-win seasons during this span, including going 1
 
 The Hurricanes have gotten things together under Mario Cristobal, but from 2015 to 2024, they had just two 10-win seasons. 
 
-Overachievers. In no way am I saying this is bad. 
+Overachievers: These two were two of the most consistent winners in college football despite being limited in money
+Boise State and Appalachian State were the only two non-power conference (power conferences: SEC, Big 10, Big 12, ACC, and PAC-12) teams to rank in the top ten in win%. 
 
 ```{r}
+# Rename `W-L%▼`% column to win_pct 
 CFB_Combined_2015to2024 <- CFB_Combined_2015to2024 |>
   rename(win_pct = `W-L%▼`)
 ```
 
 ```{r}
+# This takes the average expenses from each team
 CFB_Avg_Expenses <- CFP_Expenses_2015to2024 |>
   filter(`Survey Year` %in% 2015:2024) |>
   group_by(Team) |>
   summarize(Avg_Expenses = mean(Expenses, na.rm = TRUE), .groups = "drop")
 
+# This puts the average expenses into the table that has the win% and the total expenses
 CFB_Combined_2015to2024 <- CFB_Combined_2015to2024 |>
   left_join(CFB_Avg_Expenses, by = "Team", relationship = "one-to-one")
 
+# Correlation test between the average expenses and the win_pct
 cor.test(CFB_Combined_2015to2024$Avg_Expenses, CFB_Combined_2015to2024$win_pct)
 ```
+Findings ^ - 
+
 ```{r}
+#linear model trying to find the relationship between win% and total_expenses and point differential 
 model <- lm(win_pct ~ Total_Expenses + PtDif, data = CFB_Combined_2015to2024)
 summary(model)
 ```
 
 ```{r}
+#Renaming 'W...6' to total_wins
 CFB_Combined_2015to2024 <- CFB_Combined_2015to2024 |>
   rename(total_wins = `W...6`)
 ```
@@ -174,4 +200,6 @@ CFB_Combined_2015to2024 <- CFB_Combined_2015to2024 |>
 model <- lm(total_wins ~ Total_Expenses + PtDif, data = CFB_Combined_2015to2024)
 summary(model)
 ```
+
+
 
