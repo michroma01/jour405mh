@@ -118,7 +118,7 @@ All_Avg_Exp <- All_Expenses |>
 
 ```
 
-The reason I wanted to have an overall mean for expenses (which is 252,307,817) is so that I could see which teams spent above or below the average. 
+The reason I wanted to have an overall mean for expenses (which is 252,307,817) is so that I could see which teams spent above or below the average. 62 teams are above the average, 62 are below it (excluding the service academies).
 ```{r}
 
 # this will show a visual of how spending money relates to winning (will also show the names)
@@ -148,19 +148,30 @@ ggplot(
 ```
 Based on the chart, it appears that there is a fairly  strong relationship between money spent and winning. 
 
-Alabama and Ohio State are the two biggest spenders as well as the top two teams in terms of winning percentage during this span. Clemson is third in terms of W-L%, but is second in total wins (119) behind Alabama. Michigan, Georgia, Notre Dame, and Oklahoma are the only other teams that were in the top ten in both total expenses and win percentage. 
+Now this is where the mean comes into play, because it looks like there are quite a few teams that spent in the lower tier but still had at least a 0.500 winning percentage. So...
+
+Based on the calculations in the previous set:
+Among teams with available data, 44 of the 62 teams that spent above the mean had .500 or better win% 
+Among teams with available data, 25 of the 62 teams that spent below the mean had .500 or better win%  
+
+Alabama and Ohio State are the two biggest spenders as well as the top two teams in terms of winning percentage during this span. Clemson is third in terms of W-L%, but is second in total wins (119) behind Alabama. 
+
+Michigan, Georgia, Notre Dame, and Oklahoma are the only other teams alongside Alabama, Ohio State, and Clemson that were in the top ten in both total expenses and win percentage. 
 
 Now, based on expenses, let's look for some underachievers/overachievers. 
 
 Underachievers: Florida State and Miami
-Both the Seminoles and Hurricanes are in the top FIVE in total expenses. Despite this, they have combined to post just a W-L% of just .592 from 2015 to 2024. 
+Both the Seminoles and Hurricanes are in the top FIVE in total expenses. Despite this, they have combined to post a W-L% of just .592 from 2015 to 2024. While that is technically a winning record, spending that much money just to 
 
 While Florida State had four ten-win seasons during this span, including going 13-1 in 2023, the Seminoles' numbers is largely hampered by a stretch from 2017 to 2021 that saw them go just 26-59 (.441). A 2-10 year in 2024 did not help either. Bobby Bowden built a powerhouse at Tallahassee. He led Florida State to the second most wins while he was the head coach from 1976-2009, posted 18 ten-win seasons (including 14 straight: 1987-2000), 16 AP Top five finishes (including 14 straight: 1987-2000), 12 ACC titles, and two national titles.
 
-The Hurricanes have gotten things together under Mario Cristobal, but from 2015 to 2024, they had just two 10-win seasons. 
+The Hurricanes have gotten things together under Mario Cristobal, but from 2015 to 2024, they had just two 10-win seasons. The Hurricanes are another proud program that seemed to lose prestige during this stretch. 
 
 Overachievers: These two were two of the most consistent winners in college football despite being limited in money
-Boise State and Appalachian State were the only two non-power conference (power conferences: SEC, Big 10, Big 12, ACC, and PAC-12) teams to rank in the top ten in win%. 
+Boise State and Appalachian State were the only two non-power conference (power conferences: SEC, Big 10, Big 12, ACC, and PAC-12) teams to rank in the top ten in win%, ranking eighth and tenth, respectively.
+
+BSU: 101,225,145 below the mean
+App: 155,119,031 below the mean
 
 ```{r}
 # Rename `W-L%▼`% column to win_pct 
@@ -169,7 +180,7 @@ CFB_Combined_2015to2024 <- CFB_Combined_2015to2024 |>
 ```
 
 ```{r}
-# This takes the average expenses from each team
+# This takes the average expenses from each team (not related to All_Avg_Exp)
 CFB_Avg_Expenses <- CFP_Expenses_2015to2024 |>
   filter(`Survey Year` %in% 2015:2024) |>
   group_by(Team) |>
@@ -182,7 +193,33 @@ CFB_Combined_2015to2024 <- CFB_Combined_2015to2024 |>
 # Correlation test between the average expenses and the win_pct
 cor.test(CFB_Combined_2015to2024$Avg_Expenses, CFB_Combined_2015to2024$win_pct)
 ```
-Findings ^ - 
+Findings ^ - based on the average expenses and the winning percentages from all teams, there is a strong relationship in that the more teams spend, the more likely they are to have a winning season. Figures such as the 0.5634698 correlation coefficient and the 0.000000000009552 p-value suggest.
+
+```{r}
+ggplot(
+  CFB_Combined_2015to2024,
+  aes(x = Avg_Expenses, y = win_pct)
+) +
+   ggrepel::geom_text_repel(
+    aes(label = Team),
+    size = 3,
+    max.overlaps = Inf
+  ) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE) +
+  scale_x_continuous(
+    labels = scales::label_number(
+      accuracy = 1,
+      big.mark = ","
+    )
+  ) +
+  labs(
+    x = "Average football expenses, 2015–2024 ($)",
+    y = "Winning percentage, 2015–2024"
+  ) +
+  theme_minimal()
+```
+
 
 ```{r}
 #linear model trying to find the relationship between win% and total_expenses and point differential 
@@ -190,16 +227,13 @@ model <- lm(win_pct ~ Total_Expenses + PtDif, data = CFB_Combined_2015to2024)
 summary(model)
 ```
 
+
 ```{r}
 #Renaming 'W...6' to total_wins
 CFB_Combined_2015to2024 <- CFB_Combined_2015to2024 |>
   rename(total_wins = `W...6`)
 ```
 
-```{r}
-model <- lm(total_wins ~ Total_Expenses + PtDif, data = CFB_Combined_2015to2024)
-summary(model)
-```
 
 
 
