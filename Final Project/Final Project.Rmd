@@ -3,7 +3,7 @@ title: "final_project.Rmd"
 output: html_document
 ---
 
-Hypothesis: College football programs that spend more money have a higher winning percentage. 
+Hypothesis: College football programs that spend more money are more likely to have a higher winning percentage. 
 
 For this exercise, I will use total expenses and win percentages from 2015 to 2024 to test my claim. Ten seasons is a good time frame to make assessments. Expenses came from EADA and win percentages came from Sports-Reference. 
 
