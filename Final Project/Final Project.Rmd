@@ -7,14 +7,12 @@ Hypothesis: College football programs that spend more money have a higher winnin
 
 For this exercise, I will use total expenses and win percentages from 2015 to 2024 to test my claim. Ten seasons is a good time frame to make assessments. Expenses came from EADA and win percentages came from Sports-Reference. 
 
-Trail and Errors: 
-
-My goal was to get all the expenses from each team from each available year together. This was going to be my x-axis (the y-axis was going to be the win% of said teams). However, I struggled to get the totals I wanted. It listed every year in terms of expenses for each team instead of giving me the TOTAL (10 year total) from said teams. That made the graphs messy. With the help of Prof. Willis, he was able to provide me the proper steps to give me what I wanted, and it is reflected in the code below. The dataframe CFB_Total_Expenses reflects what I was seeking and the dataframe CFB_Combined_2015to2024 includes the total expenses along with the winning percentage. The ggplot graph at the end shows the relationship between money and winning. 
 
 ```{r}
 library(tidyverse)
 ```
 
+# Load data
 ```{r}
 
 # This shows the total win percentage from 2015 to 2024 for 127 Division I-A football (aka: FBS) teams
@@ -24,6 +22,9 @@ CFB_WPCT_2015to2024 <- read_csv(
 ) |>
   mutate(Team = str_squish(Team))
 ```
+Alabama, Ohio State, Clemson, Georgia, and Notre Dame make up the top five teams in terms of winning percentage. 
+Akron, Kent State, UTEP (Texas-El Paso), Kansas, and Massachusetts are in the bottom five. 
+
 ```{r}
 #This shows the expenses from each team by year (2015, 2016, 2017, and so on...)
 CFP_Expenses_2015to2024 <- read_csv(
@@ -45,6 +46,8 @@ CFP_Expenses_2015to2024 <- read_csv(
     )
   )
 ```
+These show the expenses for each available team by year. Eventually, we want to get it to a total sum for all teams. But as of this moment, we can see that 2023 Alabama spent the most money in a single year: $112,230,118. Alabama would go to the College Football Playoff and lose in the semifinals to Michigan. 2024 Notre Dame spent the second most, $93,255,797, followed by Ohio State ($92,359,309) in that same year. Ohio State would beat Notre Dame in the National Championship. 
+
 ## Join winning percentages to annual expenses
 The winning-percentage file has one row per team for the entire 2015–2024
 period. The expense file has one row per team and survey year. Joining on
@@ -62,6 +65,8 @@ CFB_Combined_2015to2024 <- CFB_WPCT_2015to2024 |>
 
 glimpse(CFB_Combined_2015to2024)
 ```
+As stated earlier, we want to get the expenses into one row of total expenses, NOT one reach for each year. 
+
 
 #Teams that do not have expense records
 ```{r}
@@ -71,7 +76,7 @@ unmatched_teams <- CFB_WPCT_2015to2024 |>
 
 unmatched_teams
 ```
-The three service academies are the only programs that have no available information from all years. This is due to them not participating in Title IV federal student aid programs (USA Today).
+The three service academies are the only programs that have no available information from all years. This is due to them not participating in Title IV federal student aid programs (via USA Today).
 ```{r}
 # Total each team's expenses across 2015–2024.
 CFB_Total_Expenses <- CFP_Expenses_2015to2024 |>
@@ -89,6 +94,8 @@ CFB_Total_Expenses <- CFP_Expenses_2015to2024 |>
   
 ```
 
+Here we're able to see the total expenses from each team (excluding the service academies). Eventually this will make its way into the 'CFB_Combined_2015to2024' dataframe. Alabama, Ohio State, Florida State, Miami, and Notre Dame are in the top five. 
+
 ```{r}
 # Combine the total expenses and the winning-percentages so that the win% can evenly match with the total expenses
 CFB_Combined_2015to2024 <- CFB_WPCT_2015to2024 |>
@@ -98,6 +105,7 @@ CFB_Combined_2015to2024 <- CFB_WPCT_2015to2024 |>
     relationship = "one-to-one"
   )
 ```
+Pairing the total expenses with the winning percentages makes this exercise much easier in terms of comparing winning and spending money. More details will be provided when plotting them on a chart. 
 
 ```{r}
 # Check for incomplete expense histories before comparing totals.
@@ -117,8 +125,8 @@ All_Avg_Exp <- All_Expenses |>
   summarise(avg_expenses = mean(total_all_expenses / 124, na.rm = TRUE))
 
 ```
-
 The reason I wanted to have an overall mean for expenses (which is 252,307,817) is so that I could see which teams spent above or below the average. 62 teams are above the average, 62 are below it (excluding the service academies).
+
 ```{r}
 
 # this will show a visual of how spending money relates to winning (will also show the names)
@@ -151,27 +159,25 @@ Based on the chart, it appears that there is a fairly  strong relationship betwe
 Now this is where the mean comes into play, because it looks like there are quite a few teams that spent in the lower tier but still had at least a 0.500 winning percentage. So...
 
 Based on the calculations in the previous set:
-Among teams with available data, 44 of the 62 teams that spent above the mean had .500 or better win% 
-Among teams with available data, 25 of the 62 teams that spent below the mean had .500 or better win%  
+Among teams with available data, 44 of the 62 teams that spent above the mean had a .500 or better win% 
+Among teams with available data, 25 of the 62 teams that spent below the mean had a .500 or better win%  
 
 Alabama and Ohio State are the two biggest spenders as well as the top two teams in terms of winning percentage during this span. Clemson is third in terms of W-L%, but is second in total wins (119) behind Alabama. 
 
-Michigan, Georgia, Notre Dame, and Oklahoma are the only other teams alongside Alabama, Ohio State, and Clemson that were in the top ten in both total expenses and win percentage. 
+Michigan, Georgia, Notre Dame, and Oklahoma are the only other teams alongside Alabama, Ohio State, and Clemson that were in the top ten in both total expenses and winning percentage. 
 
 Now, based on expenses, let's look for some underachievers/overachievers. 
 
 Underachievers: Florida State and Miami
-Both the Seminoles and Hurricanes are in the top FIVE in total expenses. Despite this, they have combined to post a W-L% of just .592 from 2015 to 2024. While that is technically a winning record, spending that much money just to 
+Both the Seminoles and Hurricanes are in the top FIVE in total expenses. Despite this, they have combined to post a W-L% of just .592 from 2015 to 2024. While that is technically a winning record, spending that much money just to be barely above .500 is not something I would call a good trade-off. 
 
-While Florida State had four ten-win seasons during this span, including going 13-1 in 2023, the Seminoles' numbers is largely hampered by a stretch from 2017 to 2021 that saw them go just 26-59 (.441). A 2-10 year in 2024 did not help either. Bobby Bowden built a powerhouse at Tallahassee. He led Florida State to the second most wins while he was the head coach from 1976-2009, posted 18 ten-win seasons (including 14 straight: 1987-2000), 16 AP Top five finishes (including 14 straight: 1987-2000), 12 ACC titles, and two national titles.
-
-The Hurricanes have gotten things together under Mario Cristobal, but from 2015 to 2024, they had just two 10-win seasons. The Hurricanes are another proud program that seemed to lose prestige during this stretch. 
+While Florida State had four ten-win seasons during this span, including going 13-1 in 2023, the Seminoles' numbers is largely hampered by a stretch from 2017 to 2021 that saw them go just 26-59 (.441). A 2-10 year in 2024 (spent 83,267,924 on that year alone - fifth most in a single season during span) did not help either. The Hurricanes have gotten things together under Mario Cristobal recently, but from 2015 to 2024, they had just two 10-win seasons. 
 
 Overachievers: These two were two of the most consistent winners in college football despite being limited in money
 Boise State and Appalachian State were the only two non-power conference (power conferences: SEC, Big 10, Big 12, ACC, and PAC-12) teams to rank in the top ten in win%, ranking eighth and tenth, respectively.
 
-BSU: 101,225,145 below the mean
-App: 155,119,031 below the mean
+BSU: $101,225,145 below the mean
+App: $155,119,031 below the mean
 
 ```{r}
 # Rename `W-L%▼`% column to win_pct 
@@ -193,9 +199,11 @@ CFB_Combined_2015to2024 <- CFB_Combined_2015to2024 |>
 # Correlation test between the average expenses and the win_pct
 cor.test(CFB_Combined_2015to2024$Avg_Expenses, CFB_Combined_2015to2024$win_pct)
 ```
-Findings ^ - based on the average expenses and the winning percentages from all teams, there is a strong relationship in that the more teams spend, the more likely they are to have a winning season. Figures such as the 0.5634698 correlation coefficient and the 0.000000000009552 p-value suggest.
+Findings ^ - based on the average expenses and the winning percentages from all teams, there is a strong relationship in that the more teams spend, the more likely they are to have a winning season. Figures such as the 0.5634698 correlation coefficient and the 0.000000000009552 p-value suggest this. 
+
 
 ```{r}
+# New chart with AVERAGE spending, not total; y-axis remains the same
 ggplot(
   CFB_Combined_2015to2024,
   aes(x = Avg_Expenses, y = win_pct)
@@ -219,7 +227,7 @@ ggplot(
   ) +
   theme_minimal()
 ```
-
+This is different from the first chart in that instead of showing teams' total expenses, it shows the average spending. The chart is relatively the same compared to the first chart. Alabama and Ohio State are still largely above everyone else.
 
 ```{r}
 #linear model trying to find the relationship between win% and total_expenses and point differential 
@@ -227,6 +235,12 @@ model <- lm(win_pct ~ Total_Expenses + PtDif, data = CFB_Combined_2015to2024)
 summary(model)
 ```
 
+Residual Standard Error: The RSE of 0.02663 tells us that the typical prediction by the model deviates from the actual win_pct by about 0.02663 percentage points.
+Multiple R-Squared: 0.9616 suggests that 96.16% of the variability in winning percentage is explained by the model. 
+P-value(s) - while the 0.04 mark for total expenses is strong, the <2e-16 mark suggests a significantly strong relationship between point differential and winning.
+F-statistic: a 1514 mark along with a < 2.2e-16 p-value suggests a very strong relationship 
+
+Based on these factors, there is a very strong relationship with total_expenses and point differential. However, the point differential mark seems to have a much stronger statistical significance, as suggested by its <2e-16 p-value. This makes sense as the more points you score and less points you allow, you're chances of winning will be high. For expenses, taking in the previous graphs and the mean for all expenses, we found that while more teams that spent more had a .500 or better winning percentage, there was a fair share of programs that spent below the mean but still had a .500 or better winning percentage. This suggests that while yes spending more can help you, it's not the end all, be all. 
 
 ```{r}
 #Renaming 'W...6' to total_wins
@@ -234,6 +248,10 @@ CFB_Combined_2015to2024 <- CFB_Combined_2015to2024 |>
   rename(total_wins = `W...6`)
 ```
 
+#Ideas/pitch
 
+The findings for this along with my hypothesis is that while spending money certainly can help meet your achievements (see recently: Texas Tech in 2025 and 2026), it won't be the only factor (see: Florida State and Miami). In fact, point differential has a greater significance compared to expenses. 
 
+So, while we can write articles surrounding a topic of "spending more equals more success," or "here's how much teams spend and how it relates t winning," I don't know if I would mention that when writing a season-preview piece where you're trying to make predictions. If you want to write a piece that compares winning and spending money, but not having it be a predictor, that's fine. Because I think it is a good asset to have. 
 
+Regarding expenses, some problems you could run into is that the service academies don't disclose any information about that. Another issue could be that if you want you're data to go back to 2020, some teams either did not play at all or did not have data on what money was spent that year. But those were a small portion of the overall data. You also won't likely to be able to look at data of the current year, as it can take time for full data to become available.  
